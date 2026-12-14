@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portal</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <main>
+    <h1>Portal frontend</h1>
+    <p>Demo build served from <code>/var/www/app-frontend/build</code>.</p>
+    <h2>Backend status (through the reverse proxy)</h2>
+    <ul id="services">
+      <li data-path="/service-a/health">service-a: <span>checking…</span></li>
+      <li data-path="/service-b/health">service-b: <span>checking…</span></li>
+      <li data-path="/service-c/health">service-c: <span>checking…</span></li>
+    </ul>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

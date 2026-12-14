@@ -1,0 +1,74 @@
+Target: localhost   app checks over: http://localhost:18080
+
+== 1. Hidden files (frontend root) ==
+  FAIL  200  /.env   (leaked: FAKE)
+  FAIL  200  /.git/config   (leaked: FAKE-git-token-do-not-use@git.example.com/acme/frontend.git)
+  FAIL  200  /.git/HEAD   (leaked: )
+  FAIL  200  /.htpasswd   (leaked: FAKE-htpasswd-hash)
+  FAIL  200  /.config.swp   (leaked: FAKE)
+  FAIL  200  /.env/   (leaked: Portal frontend)
+  FAIL  200  /.env?x=1   (leaked: FAKE)
+  FAIL  200  /.ENV   (leaked: Portal frontend)
+== 2. Backup / dump files (frontend root) ==
+  FAIL  200  /config.bak   (leaked: FAKE)
+  FAIL  200  /db.sql   (leaked: FAKE)
+  FAIL  200  /backup.zip   (leaked: FAKE)
+  FAIL  200  /index.html~   (leaked: FAKE)
+  FAIL  200  /settings.old   (leaked: FAKE)
+  FAIL  200  /DB.SQL   (leaked: Portal frontend)
+  FAIL  200  /Config.BAK   (leaked: Portal frontend)
+== 3. Bypass tricks ==
+  FAIL  200  /%2eenv   (leaked: FAKE)
+  FAIL  200  /%2Eenv   (leaked: FAKE)
+  FAIL  200  /%2e%65%6e%76   (leaked: FAKE)
+  FAIL  200  /x/../.env   (leaked: FAKE)
+  FAIL  200  /./.env   (leaked: FAKE)
+  FAIL  200  //.env   (leaked: FAKE)
+  FAIL  200  /static/../.env   (leaked: FAKE)
+  FAIL  200  /%2egit/config   (leaked: FAKE-git-token-do-not-use@git.example.com/acme/frontend.git)
+  FAIL  200  /config%2ebak   (leaked: FAKE)
+  FAIL  200  /index.html%7e   (leaked: FAKE)
+  PASS  400  /..%2f.env
+== 4. Service paths ==
+  FAIL  200  /service-a/.env   (leaked: FAKE)
+  FAIL  200  /service-a/.git/config   (leaked: FAKE-git-token-do-not-use@git.example.com/acme/service-a.git)
+  FAIL  200  /service-a/config.bak   (leaked: FAKE)
+  FAIL  200  /service-a/db.sql   (leaked: FAKE)
+  FAIL  200  /service-a/backup.zip   (leaked: FAKE)
+  FAIL  200  /service-a/index.html~   (leaked: FAKE)
+  FAIL  200  /service-a/settings.old   (leaked: FAKE)
+  FAIL  200  /service-a/.config.swp   (leaked: FAKE)
+  FAIL  200  /service-a/%2eenv   (leaked: FAKE)
+  FAIL  200  /service-a/x/../.env   (leaked: FAKE)
+  FAIL  200  /service-a/%2e%2e/service-a/.env   (leaked: FAKE)
+  PASS  404  /service-a/%5c.env
+  PASS  404  /service-b/.env
+  PASS  404  /service-b/.git/config
+  PASS  404  /service-c/.env
+== 5. Plain HTTP is blocked too ==
+  FAIL  200  /.env   (leaked: FAKE)
+  FAIL  200  /service-a/.env   (leaked: FAKE)
+  FAIL  200  /db.sql   (leaked: FAKE)
+== 6. Legit traffic still works ==
+  PASS  200  /
+  PASS  200  /some/spa/route
+  PASS  200  /static/app.js
+  PASS  200  /service-a/
+  PASS  200  /service-b/health
+  PASS  200  /service-c/health
+  FAIL  200  /.well-known/acme-challenge/test-token (expected 200 containing 'acme-test-token-ok')
+  FAIL  200  /missing-file.php (expected 404, got SPA page?)
+== 7. Version / Server header ==
+  FAIL  version in header: Server: nginx/1.22.1
+  FAIL  Server header present: Server: nginx/1.22.1 (bonus)
+  PASS  response body of http://localhost:18080/.env does not mention nginx
+  PASS  response body of http://localhost:18080/missing-file.php does not mention nginx
+  FAIL  response body of http://localhost:18080/% mentions nginx: nginx/1.22.1
+  PASS  response body of http://localhost:18080/ does not mention nginx
+  FAIL  response body of http://localhost:18080/service-a mentions nginx: nginx/1.22.1
+== 8. Backend ports 8002-8004 not reachable directly ==
+  FAIL  port 8002 is reachable
+  FAIL  port 8003 is reachable
+  FAIL  port 8004 is reachable
+
+Result: 14 passed, 48 failed

@@ -1,0 +1,5 @@
+2026-12-14T16:52:01+00:00 client=172.20.0.1 host="localhost" request="GET /.env HTTP/2.0" status=404 ua="curl/7.81.0"
+2026-12-14T16:52:01+00:00 client=172.20.0.1 host="localhost" request="GET /.git/config HTTP/2.0" status=404 ua="curl/7.81.0"
+2026-12-14T16:52:01+00:00 client=172.20.0.1 host="localhost" request="GET /.git/HEAD HTTP/2.0" status=404 ua="curl/7.81.0"
+2026-12-14T16:52:01+00:00 client=172.20.0.1 host="localhost" request="GET /.htpasswd HTTP/2.0" status=404 ua="curl/7.81.0"
+2026-12-14T16:52:01+00:00 client=172.20.0.1 host="localhost" request="GET /.config.swp HTTP/2.0" status=404 ua="curl/7.81.0"

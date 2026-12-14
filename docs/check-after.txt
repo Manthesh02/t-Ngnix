@@ -1,0 +1,83 @@
+Target: localhost   app checks over: https://localhost:18443
+
+== 1. Hidden files (frontend root) ==
+  PASS  404  /.env
+  PASS  404  /.git/config
+  PASS  404  /.git/HEAD
+  PASS  404  /.htpasswd
+  PASS  404  /.config.swp
+  PASS  404  /.env/
+  PASS  404  /.env?x=1
+  PASS  404  /.ENV
+== 2. Backup / dump files (frontend root) ==
+  PASS  404  /config.bak
+  PASS  404  /db.sql
+  PASS  404  /backup.zip
+  PASS  404  /index.html~
+  PASS  404  /settings.old
+  PASS  404  /DB.SQL
+  PASS  404  /Config.BAK
+== 3. Bypass tricks ==
+  PASS  404  /%2eenv
+  PASS  404  /%2Eenv
+  PASS  404  /%2e%65%6e%76
+  PASS  404  /x/../.env
+  PASS  404  /./.env
+  PASS  404  //.env
+  PASS  404  /static/../.env
+  PASS  404  /%2egit/config
+  PASS  404  /config%2ebak
+  PASS  404  /index.html%7e
+  PASS  400  /..%2f.env
+== 4. Service paths ==
+  PASS  404  /service-a/.env
+  PASS  404  /service-a/.git/config
+  PASS  404  /service-a/config.bak
+  PASS  404  /service-a/db.sql
+  PASS  404  /service-a/backup.zip
+  PASS  404  /service-a/index.html~
+  PASS  404  /service-a/settings.old
+  PASS  404  /service-a/.config.swp
+  PASS  404  /service-a/%2eenv
+  PASS  404  /service-a/x/../.env
+  PASS  404  /service-a/%2e%2e/service-a/.env
+  PASS  404  /service-a/%5c.env
+  PASS  404  /service-b/.env
+  PASS  404  /service-b/.git/config
+  PASS  404  /service-c/.env
+== 5. Plain HTTP is blocked too ==
+  PASS  404  /.env
+  PASS  404  /service-a/.env
+  PASS  404  /db.sql
+== 6. Legit traffic still works ==
+  PASS  200  /
+  PASS  200  /some/spa/route
+  PASS  200  /static/app.js
+  PASS  200  /service-a/
+  PASS  200  /service-b/health
+  PASS  200  /service-c/health
+  PASS  200  /.well-known/acme-challenge/test-token
+  PASS  404  /missing-file.php (real 404, no SPA fallback)
+== 7. Version / Server header ==
+  PASS  no version in headers
+  PASS  Server header removed (bonus)
+  PASS  response body of https://localhost:18443/.env does not mention nginx
+  PASS  response body of https://localhost:18443/missing-file.php does not mention nginx
+  PASS  response body of https://localhost:18443/% does not mention nginx
+  PASS  response body of http://localhost:18080/ does not mention nginx
+  PASS  response body of https://localhost:18443/service-a does not mention nginx
+== 8. Backend ports 8002-8004 not reachable directly ==
+  PASS  port 8002 refused / timed out
+  PASS  port 8003 refused / timed out
+  PASS  port 8004 refused / timed out
+== 9. HTTPS and security headers (bonus) ==
+  PASS  HTTP redirects to HTTPS (https://localhost:18443/)
+  PASS  header Strict-Transport-Security
+  PASS  header X-Frame-Options
+  PASS  header X-Content-Type-Options
+  PASS  header Content-Security-Policy
+  PASS  header Referrer-Policy
+== 10. Rate limiting (bonus) ==
+  PASS  37 of 60 burst requests got 429
+
+Result: 69 passed, 0 failed

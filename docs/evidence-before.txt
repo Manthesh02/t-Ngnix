@@ -1,0 +1,111 @@
+$ curl -sI --max-time 5 http://localhost:18080/.env
+HTTP/1.1 200 OK
+Server: nginx/1.22.1
+Date: Mon, 14 Dec 2026 16:56:29 GMT
+Content-Type: application/octet-stream
+Content-Length: 239
+Last-Modified: Mon, 14 Dec 2026 16:56:21 GMT
+Connection: keep-alive
+ETag: "6b201fb5-ef"
+Accept-Ranges: bytes
+
+(exit code 0)
+
+$ curl -sI --max-time 5 http://localhost:18080/service-a/.env
+HTTP/1.1 200 OK
+Server: nginx/1.22.1
+Date: Mon, 14 Dec 2026 16:56:29 GMT
+Content-Type: application/octet-stream
+Content-Length: 241
+Connection: keep-alive
+Last-Modified: Mon, 14 Dec 2026 16:55:46 GMT
+
+(exit code 0)
+
+$ curl -sI --max-time 5 http://localhost:8002
+HTTP/1.0 200 OK
+Server: demo 
+Date: Mon, 14 Dec 2026 16:56:29 GMT
+Content-Type: application/json
+Content-Length: 40
+
+(exit code 0)
+
+$ curl -s --max-time 5 http://localhost:18080/service-a/.env
+# FAKE secrets for service-a - for hardening tests only
+APP_ENV=production
+DB_HOST=db.internal
+DB_USER=service-a_admin
+DB_PASSWORD=FAKE-db-password-do-not-use
+JWT_SECRET=FAKE-jwt-secret-do-not-use
+PAYMENT_API_KEY=FAKE-payment-key-do-not-use
+(exit code 0)
+
+$ curl -s --max-time 5 --path-as-is http://localhost:18080/%2eenv
+# FAKE secrets for frontend - for hardening tests only
+APP_ENV=production
+DB_HOST=db.internal
+DB_USER=frontend_admin
+DB_PASSWORD=FAKE-db-password-do-not-use
+JWT_SECRET=FAKE-jwt-secret-do-not-use
+PAYMENT_API_KEY=FAKE-payment-key-do-not-use
+(exit code 0)
+
+$ curl -s --max-time 5 --path-as-is http://localhost:18080/x/../.env
+# FAKE secrets for frontend - for hardening tests only
+APP_ENV=production
+DB_HOST=db.internal
+DB_USER=frontend_admin
+DB_PASSWORD=FAKE-db-password-do-not-use
+JWT_SECRET=FAKE-jwt-secret-do-not-use
+PAYMENT_API_KEY=FAKE-payment-key-do-not-use
+(exit code 0)
+
+$ curl -sI --max-time 5 http://localhost:18080/db.sql
+HTTP/1.1 200 OK
+Server: nginx/1.22.1
+Date: Mon, 14 Dec 2026 16:56:29 GMT
+Content-Type: application/octet-stream
+Content-Length: 169
+Last-Modified: Mon, 14 Dec 2026 16:56:21 GMT
+Connection: keep-alive
+ETag: "6b201fb5-a9"
+Accept-Ranges: bytes
+
+(exit code 0)
+
+$ curl -s --max-time 5 http://localhost:18080/.git/config
+[core]
+	repositoryformatversion = 0
+	bare = false
+[remote "origin"]
+	url = https://deploy-bot:FAKE-git-token-do-not-use@git.example.com/acme/frontend.git
+	fetch = +refs/heads/*:refs/remotes/origin/*
+(exit code 0)
+
+$ curl -s --max-time 5 http://localhost:18080/does-not-exist.php
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portal</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <main>
+    <h1>Portal frontend</h1>
+    <p>Demo build served from <code>/var/www/app-frontend/build</code>.</p>
+    <h2>Backend status (through the reverse proxy)</h2>
+    <ul id="services">
+      <li data-path="/service-a/health">service-a: <span>checking…</span></li>
+      <li data-path="/service-b/health">service-b: <span>checking…</span></li>
+      <li data-path="/service-c/health">service-c: <span>checking…</span></li>
+    </ul>
+  </main>
+  <!-- external script (no inline JS) so a strict Content-Security-Policy works -->
+  <script src="/static/app.js"></script>
+</body>
+</html>
+(exit code 0)
+

@@ -1,0 +1,4 @@
+body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; color: #1f2937; }
+code { background: #f3f4f6; padding: 0 .25rem; border-radius: 3px; }
+.ok { color: #047857; font-weight: 600; }
+.bad { color: #b91c1c; font-weight: 600; }

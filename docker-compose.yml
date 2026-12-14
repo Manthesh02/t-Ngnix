@@ -1,0 +1,70 @@
+name: nginx-hardening
+
+x-service: &service
+  build:
+    context: .
+    dockerfile: services/Dockerfile
+  networks: [backend]
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "python", "-c", "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/health' % os.environ['PORT'], timeout=2)"]
+    interval: 10s
+    timeout: 3s
+    retries: 3
+
+services:
+  service-a:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args: { SERVICE_NAME: service-a, WITH_DUMMY_SECRETS: "1" }
+    environment: { SERVICE_NAME: service-a, PORT: "8002", STATIC_FALLBACK: "1" }
+
+  service-b:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args: { SERVICE_NAME: service-b, WITH_DUMMY_SECRETS: "1" }
+    environment: { SERVICE_NAME: service-b, PORT: "8003" }
+
+  service-c:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args: { SERVICE_NAME: service-c }
+    environment: { SERVICE_NAME: service-c, PORT: "8004" }
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+      target: hardened
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    networks: [edge, backend]
+    environment:
+      TLS_CN: ${TLS_CN:-portal.example.com}
+      HTTPS_PORT: ${HTTPS_PORT:-443}
+    volumes:
+      - certs:/etc/nginx/certs
+      - ./logs:/var/log/nginx
+    depends_on:
+      service-a: { condition: service_healthy }
+      service-b: { condition: service_healthy }
+      service-c: { condition: service_healthy }
+    restart: unless-stopped
+
+networks:
+  edge: {}
+  backend:
+    internal: true
+
+volumes:
+  certs: {}
